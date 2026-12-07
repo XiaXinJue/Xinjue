@@ -1,0 +1,4 @@
+# Install in the project venv; no provider credentials are needed for local tokenization.
+tokenizers>=0.22,<0.24
+tiktoken>=0.12,<0.15
+pypdfium2>=5,<6

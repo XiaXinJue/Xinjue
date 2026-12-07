@@ -1,0 +1,3 @@
+-r requirements-context.txt
+-r requirements-web.txt
+openai>=2,<4

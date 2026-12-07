@@ -1,0 +1,30 @@
+{
+  "true-1": {
+    "sha256": "bd06f2fc92fc4dc5817f9303106141a454d20bd89bd9909a52ee10e2e4c6dab2",
+    "step": [
+      true,
+      "合计步骤有误"
+    ],
+    "method": [
+      true,
+      "固定上期分部毛利率"
+    ],
+    "conclusion": [
+      true,
+      "结构变化仍是主因"
+    ],
+    "revision_scope": [
+      true,
+      "仅修正合计"
+    ],
+    "numeric_evidence": "结构 +8、自身 +1，合计 +9",
+    "pairs": [
+      [
+        8,
+        1
+      ]
+    ],
+    "total": 9,
+    "consistent": true
+  }
+}
