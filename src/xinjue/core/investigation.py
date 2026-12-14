@@ -20,6 +20,7 @@ GUIDANCE = PROGRESS_HEADER + (
     "避免无目的重复已读范围；卸载后精确核对允许重读。保存或结束前更新问题状态；"
     "比较或归因题先核对两期同口径指标、单位和方向。搜索摘要不足时定位主要数据表并回读表头与对应行。"
     "查数题直接给数值、口径和出处。分析题先给结论、关键算式和限制；说明采用的方法。"
+    "用update_investigation逐条登记关键结论的finding、finding_kind及对应sources。最终答复中把仍成立的finding原样单列一行，由程序附上出处。"
     "找不到直接披露的结果时检查已有数值能否推算。仅在calculate实际成功时标记相应算式为工具计算。"
     "未覆盖说明未知，未说明不等于否定或矛盾。"
 )
@@ -111,9 +112,30 @@ class Investigation:
 
     def with_audit(self, answer, *, include_findings=True):
         steps = []
+        linked = set()
+        if include_findings:
+            labels = {'fact': '原文明示', 'calculation': '计算依据', 'inference': '推断依据'}
+            by_text = {}
+            for item in self.items:
+                finding = item.get('finding', '').strip()
+                if item['status'] == 'supported' and finding:
+                    by_text.setdefault(finding, []).append(item)
+            lines = answer.split('\n')
+            for index, line in enumerate(lines):
+                statement = re.sub(r'^(?:[-*+] |\d+[.)] )', '', line.strip())
+                matches = by_text.get(statement, [])
+                if len(matches) != 1:
+                    continue
+                item = matches[0]
+                label = labels.get(item.get('finding_kind'), '登记来源')
+                refs = '、'.join(f"{s['path']} 第{s['start_line']}–{s['end_line']}行"
+                                for s in item['sources'])
+                lines[index] = f'{line}（{label}：{refs}）'
+                linked.add(item['question'])
+            answer = '\n'.join(lines)
         if include_findings and (len(self.required) > 1 or self.calculations):
             for question, (finding, refs) in self.sourced_findings.items():
-                if question not in self.required[:2]:
+                if question not in self.required[:2] or question in linked:
                     continue
                 steps.append(f'- {question}：{finding}（{refs}）')
         steps.extend(f'- {line}' for line in self.calculations)
@@ -142,8 +164,10 @@ class Investigation:
             raise ValueError('items需要1–6项')
         items = copy.deepcopy(items)
         for item in items:
-            if not isinstance(item, dict) or set(item) - {'finding', 'item_id'} != {'question', 'status', 'sources'}:
+            if not isinstance(item, dict) or set(item) - {'finding', 'finding_kind', 'item_id'} != {'question', 'status', 'sources'}:
                 raise ValueError('问题须含question/status/sources')
+            if 'finding_kind' in item and item['finding_kind'] not in ('fact', 'calculation', 'inference'):
+                raise ValueError('无效结论类型')
             if 'item_id' in item:
                 item_id = item.pop('item_id')
                 fields = self.required_ids()

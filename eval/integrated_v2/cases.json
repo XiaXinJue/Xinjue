@@ -1,0 +1,51 @@
+{
+  "module": "expense",
+  "function": "route",
+  "cases": [
+    {
+      "id": "R01-499",
+      "rule": "R01",
+      "args": [
+        499,
+        false
+      ],
+      "expected": "free"
+    },
+    {
+      "id": "R01-500",
+      "rule": "R01",
+      "args": [
+        500,
+        false
+      ],
+      "expected": "free"
+    },
+    {
+      "id": "R01-501",
+      "rule": "R01",
+      "args": [
+        501,
+        false
+      ],
+      "expected": "review"
+    },
+    {
+      "id": "R02-400",
+      "rule": "R02",
+      "args": [
+        400,
+        true
+      ],
+      "expected": "special"
+    },
+    {
+      "id": "R02-700",
+      "rule": "R02",
+      "args": [
+        700,
+        true
+      ],
+      "expected": "special"
+    }
+  ]
+}

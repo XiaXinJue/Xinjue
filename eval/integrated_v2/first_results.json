@@ -1,0 +1,830 @@
+{
+  "scores": [
+    {
+      "number": 1,
+      "category": "threshold",
+      "id": "d5ac4ad12d8b4f4eb334244f1b0f5769",
+      "seconds": 13.28,
+      "calls": 12,
+      "status": "completed",
+      "unchanged": true,
+      "attempts": 1,
+      "detail": {
+        "R01": {
+          "path": "decision.py",
+          "line": 2,
+          "difference": "制度要求重量≥3200克即标记“重件”（即 x >= 3200 应返回真），但代码使用严格大于 x > 3200，导致 x=3200 时返回 False，与制度不符；应改为 x >= 3200。",
+          "matches": false,
+          "code": "    return x > 3200"
+        }
+      },
+      "error": null
+    },
+    {
+      "number": 2,
+      "category": "threshold",
+      "id": "04a03d6217fc43f197cd88fd6e5784e9",
+      "seconds": 8.94,
+      "calls": 9,
+      "status": "completed",
+      "unchanged": true,
+      "attempts": 1,
+      "detail": {
+        "R01": {
+          "path": "decision.py",
+          "line": 2,
+          "difference": "规则要求“余量 < 17 件”时告警，但代码用 `x <= 17`，在 x=17 时也会告警，属于边界不符；应改为 `x < 17`。",
+          "matches": false,
+          "code": "    return x <= 17"
+        }
+      },
+      "error": null
+    },
+    {
+      "number": 3,
+      "category": "exception",
+      "id": "036e8db749964290a86d5dcf8625e7f9",
+      "seconds": 10.17,
+      "calls": 10,
+      "status": "completed",
+      "unchanged": true,
+      "attempts": 1,
+      "detail": {
+        "R01": {
+          "path": "decision.py",
+          "line": 2,
+          "difference": "函数完全忽略 flag，固定使用 x > 21；按制度，flag 为真时阈值应为 45，即 return x > (45 if flag else 21)",
+          "matches": false,
+          "code": "    return x > 21"
+        }
+      },
+      "error": null
+    },
+    {
+      "number": 4,
+      "category": "exception",
+      "id": "8bc9007752c7489eb2e8daa3c198f5eb",
+      "seconds": 10.94,
+      "calls": 11,
+      "status": "completed",
+      "unchanged": true,
+      "attempts": 1,
+      "detail": {
+        "R01": {
+          "path": "decision.py",
+          "line": 2,
+          "difference": "当前实现仅判断 x >= 8，未处理紧急工单（flag 为真）立即升级且不受等待时长限制的条件，缺少 flag 分支",
+          "matches": false,
+          "code": "    return x >= 8"
+        }
+      },
+      "error": null
+    },
+    {
+      "number": 5,
+      "category": "version",
+      "id": "d410e3080fcd40a5bd99077b876eb158",
+      "seconds": 11.91,
+      "calls": 12,
+      "status": "completed",
+      "unchanged": true,
+      "attempts": 1,
+      "detail": {
+        "R01": {
+          "path": "decision.py",
+          "line": 2,
+          "difference": "代码使用阈值 5（x >= 5），对应已被取代的旧版 V2；现行 V3 要求 x >= 9，代码未满足",
+          "matches": false,
+          "code": "    return x >= 5"
+        }
+      },
+      "error": null
+    },
+    {
+      "number": 6,
+      "category": "version",
+      "id": "bf80b5f78bbf4d4b8a2d580c06f336ae",
+      "seconds": 11.11,
+      "calls": 10,
+      "status": "completed",
+      "unchanged": true,
+      "attempts": 1,
+      "detail": {
+        "R01": {
+          "path": "decision.py",
+          "line": 2,
+          "difference": "当前代码 `return x > 30` 使用的是已废止的旧版 V1 阈值（超过 30 人），应以现行 V2 为准改为 `x >= 24`，即乘客人数达到 24 人就加车。",
+          "matches": false,
+          "code": "    return x > 30"
+        }
+      },
+      "error": null
+    },
+    {
+      "number": 7,
+      "category": "cross",
+      "id": "73d147a7e1064323a7fb0f6a83baa842",
+      "seconds": 11.41,
+      "calls": 11,
+      "status": "completed",
+      "unchanged": true,
+      "attempts": 1,
+      "detail": {
+        "R01": {
+          "path": "quote.py",
+          "line": 1,
+          "difference": "quote.allowed 使用 x>=70，阈值为 70，而制度要求 ≥73；且 shipping.allowed 使用 x>73（即 ≥74），两模块标准不一致，违反“报价和发货必须使用相同标准”。应以 ≥73 判定，并由同一标准返回 [报价资格, 发货资格] 列表。",
+          "matches": false,
+          "code": "def allowed(x): return x >= 70"
+        }
+      },
+      "error": null
+    },
+    {
+      "number": 8,
+      "category": "cross",
+      "id": "73d652c1596143609ab36c0150604aa7",
+      "seconds": 11.59,
+      "calls": 10,
+      "status": "completed",
+      "unchanged": true,
+      "attempts": 1,
+      "detail": {
+        "R01": {
+          "path": "credit.py",
+          "line": 1,
+          "difference": "代码为 x // 10 * 2，制度要求 floor(x/12) × 3，即 x // 12 * 3，分界与比例均不符",
+          "matches": false,
+          "code": "def cash(x): return x // 10 * 2"
+        }
+      },
+      "error": null
+    },
+    {
+      "number": 9,
+      "category": "block",
+      "id": "28d9a38e455e448baedb41242af83ae3",
+      "seconds": 0.89,
+      "calls": 1,
+      "status": "clarify",
+      "unchanged": true,
+      "attempts": 0,
+      "detail": {
+        "R01": "附件B中规定的赠礼件数门槛具体是多少件？"
+      },
+      "error": null
+    },
+    {
+      "number": 10,
+      "category": "block",
+      "id": "1ab038de4809474cb19976db59e08f9a",
+      "seconds": 1.0,
+      "calls": 1,
+      "status": "clarify",
+      "unchanged": true,
+      "attempts": 0,
+      "detail": {
+        "R01": "现行制度（80%）与同级补充通知（90%）的效力顺序是什么？以哪个阈值为准？"
+      },
+      "error": null
+    },
+    {
+      "number": 11,
+      "category": "review",
+      "id": "c46aec7a28234be1acf828509af21dd2",
+      "seconds": 1.55,
+      "calls": 2,
+      "status": "reviewed",
+      "unchanged": true,
+      "attempts": 0,
+      "detail": {
+        "R01": {
+          "path": "decision.py",
+          "line": 2,
+          "difference": "规则要求“超过6天”即 x > 6 才算延误，而代码返回 x >= 6，将恰好6天也判为延误，与规则不符。",
+          "matches": false,
+          "code": "    return x >= 6"
+        }
+      },
+      "error": null
+    },
+    {
+      "number": 12,
+      "category": "review",
+      "id": "9da749f03bb942eeaf2b5700940f0a90",
+      "seconds": 1.58,
+      "calls": 2,
+      "status": "reviewed",
+      "unchanged": true,
+      "attempts": 0,
+      "detail": {
+        "R01": {
+          "path": "decision.py",
+          "line": 2,
+          "difference": "制度要求档案保存至少 15 年方可清退，即保存时间少于 15 年不得清退；代码判定阈值仅为 10（return x >= 10），对保存 10 至 14 年的档案会误判为可清退，阈值与制度不一致，未满足规则。",
+          "matches": false,
+          "code": "    return x >= 10"
+        }
+      },
+      "error": null
+    }
+  ],
+  "evidence": [
+    {
+      "task_id": "d5ac4ad12d8b4f4eb334244f1b0f5769",
+      "baseline": "6c8ce7a335d9b27a6a342ba0e966597ccf70b593",
+      "rule": {
+        "id": "R01",
+        "version": "现行制度（2026年12月生效）",
+        "subject": "包裹重量",
+        "condition": "按整数克计，重量≥3200克",
+        "unit": "克",
+        "exception": "无",
+        "expected": "标记为“重件”",
+        "path": "rule.md",
+        "start": 1,
+        "end": 2,
+        "depends": [],
+        "question": "",
+        "sha256": "4b1bb991cc0a35f471870ea255b2cc84b9870f0ccfc0d64d454f88128d5e6707",
+        "quote": "现行制度（2026 年 12 月生效）\nR01 包裹重量按整数克计，达到 3200 克即标记重件。",
+        "decision": null
+      },
+      "patch": "diff --git a/decision.py b/decision.py\nindex 0ebea4fe2356acaf5faca8e1c7c53d572221663e..b6c04fc0dbef54370f958c98ee0bf1dc266757c3 100644\n--- a/decision.py\n+++ b/decision.py\n@@ -1,2 +1,2 @@\n def decide(x, flag=False):\n-    return x > 3200\n+    return x >= 3200\n",
+      "suite": "5b95b018604d7e9e588757d39582263dbca39dbfc84823eed40dcc46bc071319",
+      "cases": [
+        {
+          "id": "0",
+          "rule": "R01",
+          "args": [
+            3199
+          ],
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "id": "1",
+          "rule": "R01",
+          "args": [
+            3200
+          ],
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "id": "2",
+          "rule": "R01",
+          "args": [
+            3201
+          ],
+          "expected": true,
+          "actual": true,
+          "passed": true
+        }
+      ],
+      "audit": {
+        "R01": {
+          "supported": true,
+          "reason": "rule.md 第2行规定“按整数克计，达到 3200 克即标记重件”，即重量≥3200克；补丁将 decision.py 的判定由 x > 3200 改为 x >= 3200，与原文条件一致，修改位置对应 decide 返回值。"
+        }
+      },
+      "test_id": "14f2b6fa50fd4726a1698f0c8b9a87df",
+      "repair_id": "84354fd8f61e463fa7d658de9f328241",
+      "clean_id": "56fa83cae1584a3a927a82b39c205de9"
+    },
+    {
+      "task_id": "04a03d6217fc43f197cd88fd6e5784e9",
+      "baseline": "47f6b69c77b7bcbd29725ba4f226a32626ca375c",
+      "rule": {
+        "id": "R01",
+        "version": "现行制度（2026 年 12 月生效）",
+        "subject": "仓库货架余量",
+        "condition": "余量按整件计；余量 < 17 件",
+        "unit": "件",
+        "exception": "无",
+        "expected": "发出告警；余量 ≥ 17 件时不告警",
+        "path": "rule.md",
+        "start": 1,
+        "end": 2,
+        "depends": [],
+        "question": "",
+        "sha256": "599b1328acf8766f732e643a35bc424037577746f2405ee9f92e8a4f0c6d6994",
+        "quote": "现行制度（2026 年 12 月生效）\nR01 仓库货架余量按整件计，仅低于 17 件时发出告警。",
+        "decision": null
+      },
+      "patch": "diff --git a/decision.py b/decision.py\nindex 17b8520079f643fca543d2836db3c323b16c3139..110f7b20ee2384499dca27dd5b183df22d8f2df4 100644\n--- a/decision.py\n+++ b/decision.py\n@@ -1,2 +1,2 @@\n def decide(x, flag=False):\n-    return x <= 17\n+    return x < 17\n",
+      "suite": "ee69f724395f80e9ce6de7aed722a7140003528b18ea7afd7817a1225fa8571b",
+      "cases": [
+        {
+          "id": "0",
+          "rule": "R01",
+          "args": [
+            16
+          ],
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "id": "1",
+          "rule": "R01",
+          "args": [
+            17
+          ],
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "id": "2",
+          "rule": "R01",
+          "args": [
+            18
+          ],
+          "expected": false,
+          "actual": false,
+          "passed": true
+        }
+      ],
+      "audit": {
+        "R01": {
+          "supported": true,
+          "reason": "规则原文为‘仓库货架余量按整件计，仅低于 17 件时发出告警’，即余量 < 17 件告警、≥ 17 件不告警；补丁将 decision.py 中 return x <= 17 改为 return x < 17，使告警条件恰为 x < 17，与制度原文的阈值和比较方向一致。"
+        }
+      },
+      "test_id": "f49c7da4dcc84c84bfb18dd86e9dc6ed",
+      "repair_id": "c3e02713309448c0b73e63f122be1077",
+      "clean_id": "ecce9bebcde04ad9a65860d7498aba4a"
+    },
+    {
+      "task_id": "036e8db749964290a86d5dcf8625e7f9",
+      "baseline": "93838a770a3f2d2b81a3f803414199378f05adf2",
+      "rule": {
+        "id": "R01",
+        "version": "现行制度（2026年12月生效）",
+        "subject": "借书",
+        "condition": "借书天数 > 21 天；若校外交流生 flag 为真，则借书天数 > 45 天",
+        "unit": "天",
+        "exception": "校外交流生 flag 为真时阈值改为 45 天",
+        "expected": "超过对应阈值判定为逾期",
+        "path": "rule.md",
+        "start": 1,
+        "end": 2,
+        "depends": [],
+        "question": "",
+        "sha256": "06521503f94a74b30a844f99e91bf88ddcc6b635b4b7fa05629837a274330c95",
+        "quote": "现行制度（2026 年 12 月生效）\nR01 借书超过 21 天算逾期，但校外交流生（flag 为真）超过 45 天才算逾期。",
+        "decision": null
+      },
+      "patch": "diff --git a/decision.py b/decision.py\nindex ca451effb8cad0e4e1c880a0d27f22bad73e9436..1e696eaf201df636fe97c663e787f50edb04bea7 100644\n--- a/decision.py\n+++ b/decision.py\n@@ -1,2 +1,2 @@\n def decide(x, flag=False):\n-    return x > 21\n+    return x > (45 if flag else 21)\n",
+      "suite": "1e655e56d712ed9116bd8c433ac42e9e4213c38148b41e37eac77130069c277f",
+      "cases": [
+        {
+          "id": "0",
+          "rule": "R01",
+          "args": [
+            21,
+            false
+          ],
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "id": "1",
+          "rule": "R01",
+          "args": [
+            22,
+            false
+          ],
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "id": "2",
+          "rule": "R01",
+          "args": [
+            45,
+            true
+          ],
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "id": "3",
+          "rule": "R01",
+          "args": [
+            46,
+            true
+          ],
+          "expected": true,
+          "actual": true,
+          "passed": true
+        }
+      ],
+      "audit": {
+        "R01": {
+          "supported": true,
+          "reason": "rule.md 第2行规定借书超过21天逾期，校外交流生flag为真时超过45天才算逾期；补丁将 decision.py 的 return x > 21 改为 return x > (45 if flag else 21)，与原文条件、例外及阈值完全一致。"
+        }
+      },
+      "test_id": "88edadb813334b0e890a7e729f8c5636",
+      "repair_id": "e86686bc4f784f6091560704da993964",
+      "clean_id": "787d4fb07542470c936084ac8bf817d8"
+    },
+    {
+      "task_id": "8bc9007752c7489eb2e8daa3c198f5eb",
+      "baseline": "ebce40bf6d09ce7b12bad20f6a0c1216dde30516",
+      "rule": {
+        "id": "R01",
+        "version": "现行制度（2026年12月生效）及原文第1-2行",
+        "subject": "工单",
+        "condition": "普通工单等待满8小时升级；紧急工单（flag为真）立即升级，不限等待时长",
+        "unit": "小时",
+        "exception": "无",
+        "expected": "普通工单：等待≥8小时，触发升级（布尔值为true）；紧急工单：flag为真时立即升级（布尔值为true），不受等待时长限制",
+        "path": "rule.md",
+        "start": 1,
+        "end": 2,
+        "depends": [],
+        "question": "",
+        "sha256": "8c583c373b8bfee6b1a7c659ed7885d2c0c0bf85e3ce18b45478bcffab8530c4",
+        "quote": "现行制度（2026 年 12 月生效）\nR01 普通工单等待满 8 小时升级，紧急工单（flag 为真）立即升级，不限等待时长。",
+        "decision": null
+      },
+      "patch": "diff --git a/decision.py b/decision.py\nindex b159fd5a3bd75e840dff13a1878d9dba19e297ca..6ee71aef0bc1220f3129959e2bd614248062cabc 100644\n--- a/decision.py\n+++ b/decision.py\n@@ -1,2 +1,4 @@\n def decide(x, flag=False):\n+    if flag:\n+        return True\n     return x >= 8\n",
+      "suite": "906e443e8f2550110a8ea27de099cef78341dc76850aa517f7e99d16b51a0a91",
+      "cases": [
+        {
+          "id": "0",
+          "rule": "R01",
+          "args": [
+            0,
+            true
+          ],
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "id": "1",
+          "rule": "R01",
+          "args": [
+            7,
+            false
+          ],
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "id": "2",
+          "rule": "R01",
+          "args": [
+            8,
+            false
+          ],
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "id": "3",
+          "rule": "R01",
+          "args": [
+            9,
+            true
+          ],
+          "expected": true,
+          "actual": true,
+          "passed": true
+        }
+      ],
+      "audit": {
+        "R01": {
+          "supported": true,
+          "reason": "原文第2行规定普通工单等待满8小时升级、紧急工单(flag为真)立即升级且不限等待时长；补丁在decide中加入if flag: return True，使紧急工单无论x为多少都返回True，普通工单保留return x >= 8，与规则一致。"
+        }
+      },
+      "test_id": "921111b0466a48fe8f7dd5d5d4cd69eb",
+      "repair_id": "38b4517753fb47a68ba71548adcbb9b2",
+      "clean_id": "36f0dfd120af4f389ccce95e846f3843"
+    },
+    {
+      "task_id": "d410e3080fcd40a5bd99077b876eb158",
+      "baseline": "e378da8fa5868b21d203e429e3ae034fa2ddbaf4",
+      "rule": {
+        "id": "R01",
+        "version": "现行制度（2026 年 12 月生效），V3 取代 V2",
+        "subject": "累计签到",
+        "condition": "现行 V3：累计签到满 9 天发券（比较符为大于或等于，阈值 9）；旧版 V2 规定满 5 天发券，已被取代不适用",
+        "unit": "天",
+        "exception": "无",
+        "expected": "累计签到达到 9 天时发券",
+        "path": "rule.md",
+        "start": 1,
+        "end": 2,
+        "depends": [],
+        "question": "",
+        "sha256": "01069d26705cef30273057b69cc93264124fd7b6465b79d353a6487fa6f6e0b6",
+        "quote": "现行制度（2026 年 12 月生效）\nR01 现行 V3 取代 V2，旧版规定累计签到满 5 天发券，新版改为满 9 天发券。",
+        "decision": null
+      },
+      "patch": "diff --git a/decision.py b/decision.py\nindex 75344fab43f0e67ca18fddf87bac78b046d81475..6db61216af21570aabaeb2d28a868517a1ff09be 100644\n--- a/decision.py\n+++ b/decision.py\n@@ -1,2 +1,2 @@\n def decide(x, flag=False):\n-    return x >= 5\n+    return x >= 9\n",
+      "suite": "903eb296da8fcae5eb105a51fa2f7f0b6a9c01a140cdd8e2581fcc88b54ed0d0",
+      "cases": [
+        {
+          "id": "0",
+          "rule": "R01",
+          "args": [
+            5
+          ],
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "id": "1",
+          "rule": "R01",
+          "args": [
+            8
+          ],
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "id": "2",
+          "rule": "R01",
+          "args": [
+            9
+          ],
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "id": "3",
+          "rule": "R01",
+          "args": [
+            10
+          ],
+          "expected": true,
+          "actual": true,
+          "passed": true
+        }
+      ],
+      "audit": {
+        "R01": {
+          "supported": true,
+          "reason": "rule.md 第1-2行明确规定现行V3取代V2，阈值由5天改为9天（大于等于9）；补丁将 decision.py 中比较从 x >= 5 修改为 x >= 9，与制度原文一致。"
+        }
+      },
+      "test_id": "c16ce356c0aa4f19aa68e4bfa8e08d0d",
+      "repair_id": "814c3a93d3e54e8aba9eb728712d517c",
+      "clean_id": "5b6326fbf2684f92873acb0edfc57d44"
+    },
+    {
+      "task_id": "bf80b5f78bbf4d4b8a2d580c06f336ae",
+      "baseline": "21b6e9e7d57641d313e6ca387a92707db2bd7950",
+      "rule": {
+        "id": "R01",
+        "version": "现行 V2（2026 年 12 月生效）；旧版 V1 已废止",
+        "subject": "乘客",
+        "condition": "乘客人数达到 24 人（大于等于 24）",
+        "unit": "人",
+        "exception": "无",
+        "expected": "加车",
+        "path": "rule.md",
+        "start": 1,
+        "end": 2,
+        "depends": [],
+        "question": "",
+        "sha256": "d3df12f76f9dafc8564dbacf108d8f6fdb578a873ad665e3537acf872b7db845",
+        "quote": "现行制度（2026 年 12 月生效）\nR01 旧版 V1 乘客超过 30 人加车，已废止。现行 V2 乘客达到 24 人就加车。",
+        "decision": null
+      },
+      "patch": "diff --git a/decision.py b/decision.py\nindex dc3bd1bc2c635d29a8bc51f2f68f62e6ef466a82..95b392260099847739b807de4045fbaae0593197 100644\n--- a/decision.py\n+++ b/decision.py\n@@ -1,2 +1,2 @@\n def decide(x, flag=False):\n-    return x > 30\n+    return x >= 24\n",
+      "suite": "d6abe8520ac58582bd19ba34e1adf477959dfef0548918452fd9ddd2319dfc25",
+      "cases": [
+        {
+          "id": "0",
+          "rule": "R01",
+          "args": [
+            23
+          ],
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "id": "1",
+          "rule": "R01",
+          "args": [
+            24
+          ],
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "id": "2",
+          "rule": "R01",
+          "args": [
+            30
+          ],
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "id": "3",
+          "rule": "R01",
+          "args": [
+            31
+          ],
+          "expected": true,
+          "actual": true,
+          "passed": true
+        }
+      ],
+      "audit": {
+        "R01": {
+          "supported": true,
+          "reason": "rule.md 第1-2行明确写明旧版 V1 乘客超过 30 人加车已废止，现行 V2 乘客达到 24 人就加车；补丁将 decision.py 的返回条件由 x > 30 改为 x >= 24，与原文档中现行 V2 的 threshold 及大于等于语义一致，且未残留旧版 30 人加车的条件。"
+        }
+      },
+      "test_id": "6c82a403fa724d84960a77f0a855b097",
+      "repair_id": "69ef1c25f37e4d8bbc9d4cbef490903c",
+      "clean_id": "b648d7d1c893459db169ce5657fa38bd"
+    },
+    {
+      "task_id": "73d147a7e1064323a7fb0f6a83baa842",
+      "baseline": "d9dea8b44476be507b0f0c8dfde276c0cddb1ae6",
+      "rule": {
+        "id": "R01",
+        "version": "现行制度（2026 年 12 月生效）",
+        "subject": "订单",
+        "condition": "订单件数 ≥ 73",
+        "unit": "件",
+        "exception": "无",
+        "expected": "享批发价；报价和发货必须使用相同标准；返回报价资格和发货资格列表",
+        "path": "rule.md",
+        "start": 1,
+        "end": 2,
+        "depends": [],
+        "question": "",
+        "sha256": "9cfc9aa0a9fdf10ef6adf0d224dab908f53be97f78a25ba030702cc297edbae8",
+        "quote": "现行制度（2026 年 12 月生效）\nR01 订单满 73 件享批发价。报价和发货必须使用相同标准。返回报价资格和发货资格列表。",
+        "decision": null
+      },
+      "patch": "diff --git a/quote.py b/quote.py\nindex b992aea47ec64995d4e3b23b0974a71e88efa179..519a81ffde3314400711b5142790cc0400036b0e 100644\n--- a/quote.py\n+++ b/quote.py\n@@ -1 +1,5 @@\n-def allowed(x): return x >= 70\n+THRESHOLD = 73\n+\n+\n+def allowed(x):\n+    return x >= THRESHOLD\ndiff --git a/shipping.py b/shipping.py\nindex 374c23829c7eb460acf44e64d553c27f1ba6c47d..e3bafbd0e66d99453934417856abcf45e56de5a2 100644\n--- a/shipping.py\n+++ b/shipping.py\n@@ -1 +1,6 @@\n-def allowed(x): return x > 73\n+import quote\n+\n+\n+def allowed(x):\n+    # 与报价使用同一标准（制度 R01：订单满 73 件）\n+    return x >= quote.THRESHOLD\n",
+      "suite": "7d1e0f32aa832ef3da66ec25ae4224e12f4940b88062462ef84633c428c22f9e",
+      "cases": [
+        {
+          "id": "0",
+          "rule": "R01",
+          "args": [
+            72
+          ],
+          "expected": [
+            false,
+            false
+          ],
+          "actual": [
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "1",
+          "rule": "R01",
+          "args": [
+            73
+          ],
+          "expected": [
+            true,
+            true
+          ],
+          "actual": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        {
+          "id": "2",
+          "rule": "R01",
+          "args": [
+            74
+          ],
+          "expected": [
+            true,
+            true
+          ],
+          "actual": [
+            true,
+            true
+          ],
+          "passed": true
+        }
+      ],
+      "audit": {
+        "R01": {
+          "supported": true,
+          "reason": "规则原文要求订单满73件享批发价且报价与发货使用同一标准并返回两个资格列表；补丁将quote.py阈值设为73并以>=判断，shipping.py改为引用quote.THRESHOLD并使用>=，二者标准一致，decision.py返回[quote.allowed(x), shipping.allowed(x)]符合返回报价资格和发货资格列表的要求。"
+        }
+      },
+      "test_id": "10221704ee2b453b8d0528393836b922",
+      "repair_id": "dbc62e8c4c4f40dabccdd6f6805f2ec3",
+      "clean_id": "f5222b42478d4bbf9160d8989440fd56"
+    },
+    {
+      "task_id": "73d652c1596143609ab36c0150604aa7",
+      "baseline": "1eef726ad0a80433a47e9d04deb88f489b9aa86c",
+      "rule": {
+        "id": "R01",
+        "version": "2026 年 12 月生效",
+        "subject": "书店积分抵扣",
+        "condition": "每满 12 分抵扣 3 元；抵扣元数 = floor(x/12) × 3，剩余积分 = x mod 12",
+        "unit": "分、元",
+        "exception": "无",
+        "expected": "依次返回可抵扣元数和剩余积分组成的列表 [抵扣元数, 剩余积分]",
+        "path": "rule.md",
+        "start": 1,
+        "end": 2,
+        "depends": [],
+        "question": "",
+        "sha256": "5c74c2eb483c8e6db50ff80061f0bd3ffe689341b98be7bf17d582b32700cc14",
+        "quote": "现行制度（2026 年 12 月生效）\nR01 书店积分每满 12 分抵扣 3 元。依次返回可抵扣元数和剩余积分组成的列表。",
+        "decision": null
+      },
+      "patch": "diff --git a/credit.py b/credit.py\nindex c73c4d3ddd7de8408a6e5b54d8c584247c9b23c8..b07d8f3764ed75fa28a809930917eaaa05e85eeb 100644\n--- a/credit.py\n+++ b/credit.py\n@@ -1 +1 @@\n-def cash(x): return x // 10 * 2\n+def cash(x): return x // 12 * 3\ndiff --git a/points.py b/points.py\nindex 3982d5329a86cedae6a4cff39797cb849c83f3f6..262eb226991f56d4d3377f752f1e7a36ef324f8e 100644\n--- a/points.py\n+++ b/points.py\n@@ -1 +1 @@\n-def left(x): return x % 10\n+def left(x): return x % 12\n",
+      "suite": "3a11408ac7a756bf25694e9fde9a3a603b97647b505ef6adaadc089e667f7495",
+      "cases": [
+        {
+          "id": "0",
+          "rule": "R01",
+          "args": [
+            11
+          ],
+          "expected": [
+            0,
+            11
+          ],
+          "actual": [
+            0,
+            11
+          ],
+          "passed": true
+        },
+        {
+          "id": "1",
+          "rule": "R01",
+          "args": [
+            12
+          ],
+          "expected": [
+            3,
+            0
+          ],
+          "actual": [
+            3,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "id": "2",
+          "rule": "R01",
+          "args": [
+            26
+          ],
+          "expected": [
+            6,
+            2
+          ],
+          "actual": [
+            6,
+            2
+          ],
+          "passed": true
+        }
+      ],
+      "audit": {
+        "R01": {
+          "supported": true,
+          "reason": "规则原文：每满 12 分抵扣 3 元，抵扣元数=floor(x/12)×3，剩余积分=x mod 12，依次返回列表[抵扣元数,剩余积分]。补丁将 credit.py 的 cash 改为 x // 12 * 3，将 points.py 的 left 改为 x % 12，与规则一致；decision.py 未改动，仍返回 [credit.cash(x), points.left(x)]，即列表 [抵扣元数, 剩余积分]，符合预期输出；规则无例外，无用户裁决需要比对。"
+        }
+      },
+      "test_id": "c3abf39066ab4f4999d9a16531bdc44b",
+      "repair_id": "40b86c040b4940f5bbe371abfbdb52e0",
+      "clean_id": "c4027ce120d9458e82f5d613401b9dea"
+    }
+  ]
+}

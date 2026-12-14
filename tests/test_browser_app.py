@@ -34,6 +34,49 @@ class BrowserTests(unittest.TestCase):
                               headers={'X-Xinjue-Action': 'local'})
         self.client = client
 
+    def test_coding_task_views_share_reports_and_guard_stop(self):
+        from src.xinjue.application.coding_workspace import create_workspace, git
+        from src.xinjue.application.coding_repair import run_repair
+        from tests.test_coding_repair import reply
+        from fastapi.testclient import TestClient
+        from src.xinjue.interfaces.web import create_app
+        from concurrent.futures import ThreadPoolExecutor
+        from unittest.mock import Mock
+
+        root = self.library.parent
+        source = root / "source"
+        source.mkdir()
+        git(source, "init", "-q")
+        (source / "value.py").write_text("value = 0\n")
+        git(source, "add", ".")
+        git(source, "-c", "user.name=test", "-c", "user.email=test@example.invalid",
+            "-c", "commit.gpgsign=false", "commit", "-qm", "fixture")
+        tasks = root / "tasks"
+        task = create_workspace(source, "HEAD", tasks)
+        tid = task["task_id"]
+        (Path(task["workspace"]) / "value.py").write_text("value = 1\n")
+        previous = run_repair(tid, tasks, "check", model=Mock(return_value=reply('{"blocked":"缺少规则"}')))
+        started, release = Event(), Event()
+        def model(*args, **kwargs):
+            started.set()
+            release.wait(30)
+            return reply("done")
+        app = create_app(AgentService(data_root=root/"data"), coding_task_root=tasks)
+        url = "/api/coding/" + tid
+        with TestClient(app, base_url="http://localhost") as client, ThreadPoolExecutor() as pool:
+            active = pool.submit(run_repair, tid, tasks, "check", model=model)
+            try:
+                self.assertTrue(started.wait(10))
+                self.assertEqual(client.get(url).json()["latest"]["action"], "model")
+                saved = client.get(url, params={"repair_id":previous["repair_id"],"diff":"true"}).json()
+                self.assertIn("+value = 1", saved["latest"]["diff"])
+                self.assertEqual(client.post(url+"/stop").status_code, 403)
+                self.assertEqual(client.post(url+"/stop",headers={"x-xinjue-action":"local"}).json()
+                                 ["latest"]["status"], "stop_requested")
+            finally:
+                release.set()
+            self.assertEqual(active.result()["status"], "stopped")
+
     def test_connected_document_commands_share_history_and_reset_document_context(self):
         from unittest.mock import Mock
         from src.xinjue.interfaces import connected_cli

@@ -16,6 +16,19 @@ def response(content, tools=()):
 
 
 class FinalOutputTests(TestCase):
+    def test_link_only_current_complete_findings_to_read_sources(self):
+        investigation = Investigation()
+        source = dict(path='条款.md', sha256='v1', start_line=3, end_line=4)
+        investigation.observe('read_file', {}, dict(source, ok=True, content='期限为三天。'))
+        item = dict(question='期限', status='supported', sources=[source],
+                    finding='期限为三天。', finding_kind='fact')
+        investigation.update([item])
+        answer = '- 期限为三天。\n不能确认期限为三天。'
+        self.assertEqual(investigation.with_audit(answer),
+                         '- 期限为三天。（原文明示：条款.md 第3–4行）\n不能确认期限为三天。')
+        investigation.update([dict(item, status='unknown')])
+        self.assertEqual(investigation.with_audit(answer), answer)
+
     def test_scope_review_replaces_only_cited_text(self):
         investigation = Investigation()
         investigation.observe('search_documents', {}, {'ok': True, 'matches': []})

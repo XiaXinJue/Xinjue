@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from ..application.scheduler import TaskScheduler
+from ..application.coding_delivery import repair_report
 from ..application.service import AgentService
 from ..application.semantic_index import load_retriever
 from ..application.session_queries import MissingReceipt, SourceVersionChanged, read_source, report_path, session_detail
@@ -40,6 +41,20 @@ class Question(BaseModel):
     continue_from: str | None = Field(default=None, pattern=r"^[0-9a-f]{32}$")
 
 
+class TaskRequest(BaseModel):
+    goal: str = Field(min_length=1, max_length=12000)
+    mode: Literal["auto", "library", "coding", "integrated", "review"] = "auto"
+    library: str | None = None
+    repo: str | None = None
+    edit: bool = False
+    generate: bool = True
+
+
+class TaskAction(BaseModel):
+    rule: str | None = None
+    answer: str | None = Field(default=None, max_length=4000)
+
+
 class Title(BaseModel):
     title: str = Field(min_length=1, max_length=80)
 
@@ -49,14 +64,21 @@ class Document(BaseModel):
     mode: Literal['text', 'rich'] = 'text'
 
 
-def create_app(service, assets=None, *, max_workers=2):
+def create_app(service, assets=None, *, max_workers=2, coding_task_root=None, integrated_root=None):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Lock
+    pool = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="integrated")
+    active = {}
+    mutex = Lock()
     scheduler = TaskScheduler(service, max_workers)
+    coding_root = coding_task_root or Path.home() / ".xinjue" / "coding-tasks"
 
     @asynccontextmanager
     async def lifespan(app):
         try:
             yield
         finally:
+            await asyncio.to_thread(pool.shutdown)
             await asyncio.to_thread(scheduler.close)
             service.close()
 
@@ -65,6 +87,9 @@ def create_app(service, assets=None, *, max_workers=2):
 
     @app.middleware('http')
     async def local_actions(request: Request, call_next):
+        if request.url.path.startswith("/api/integrated") and request.client and request.client.host not in (
+                "127.0.0.1", "::1", "testclient"):
+            return JSONResponse({"detail": "本机任务仅支持本地访问"}, status_code=403)
         if request.method == 'POST' and request.headers.get('x-xinjue-action') != 'local':
             return JSONResponse({'detail': '请从本机工作台发起操作'}, status_code=403)
         return await call_next(request)
@@ -87,6 +112,66 @@ def create_app(service, assets=None, *, max_workers=2):
 
     def read_view(sid):
         return session_detail(service.read_session(sid), scheduler.session_jobs(sid))
+
+    from ..application import orchestrator
+
+    task_root = integrated_root or orchestrator.ROOT
+
+    @app.post("/api/integrated")
+    def create_task(body: TaskRequest):
+        try:
+            return orchestrator.intake(body.goal, body.mode, body.library or None,
+                                       body.repo or None, body.edit, task_root, generate=body.generate)
+        except OSError as error:
+            raise HTTPException(400, str(error))
+
+    def execute(task_id, answer, resume):
+        from ..models.profile import model_scope
+        with model_scope(service.model_profile):
+            orchestrator.run(task_root, task_id, answer=answer, resume=resume)
+
+    @app.get('/api/integrated/{task_id}')
+    @app.post('/api/integrated/{task_id}/stop')
+    def integrated(task_id: str, request: Request):
+        try:
+            result = orchestrator.status(task_root, task_id, request.method == "POST")
+            with mutex:
+                future = active.get(task_id)
+                if future and future.done():
+                    active.pop(task_id)
+                    result = orchestrator.status(task_root, task_id)
+                    if future.exception():
+                        result["error"] = str(future.exception())
+                elif future:
+                    result["running"] = True
+            return result
+        except FileNotFoundError:
+            raise HTTPException(404, "综合任务或关联文件不存在")
+
+    @app.post("/api/integrated/{task_id}/{action}")
+    def start_task(task_id: str, action: Literal["run", "resume", "answer"], body: TaskAction):
+        try:
+            _, task = orchestrator.load(task_root, task_id)
+        except FileNotFoundError:
+            raise HTTPException(404, "找不到任务")
+        answer = None
+        if action == "answer":
+            if body.rule not in task.get("questions", {}) or not (body.answer or "").strip():
+                raise ValueError("请回答待澄清规则")
+            answer = (body.rule, body.answer)
+        with mutex:
+            if task_id in active and not active[task_id].done():
+                raise HTTPException(409, "任务正在执行")
+            active[task_id] = pool.submit(execute, task_id, answer, action == "resume")
+        return dict(task, running=True)
+
+    @app.get('/api/coding/{task_id}')
+    def coding_status(task_id: str, repair_id: str | None = None, diff: bool = False):
+        return repair_report(task_id, coding_root, repair_id=repair_id, include_diff=diff)
+
+    @app.post('/api/coding/{task_id}/stop')
+    def coding_stop(task_id: str):
+        return repair_report(task_id, coding_root, stop=True)
 
     @app.get('/api/sessions')
     async def sessions():
@@ -250,6 +335,8 @@ def main():
     parser = argparse.ArgumentParser(description='Xinjue 本机浏览器工作台')
     parser.add_argument('--data-root', type=Path, default=PROJECT_ROOT / 'data')
     parser.add_argument('--library-root', type=Path)
+    parser.add_argument('--integrated-root', type=Path, help='与 task --root 对应')
+    parser.add_argument('--coding-task-root', type=Path, help='编码任务目录，与 CLI 的 --task-root 对应')
     parser.add_argument('--port', type=int, default=8765)
     parser.add_argument('--host', default='127.0.0.1', help='监听地址；本机默认回环，容器使用 0.0.0.0')
     parser.add_argument('--max-workers', type=int, default=2, help='同时执行的会话数（默认 2）')
@@ -274,7 +361,8 @@ def main():
         retriever = load_retriever(args.library_root, args.hybrid_index, embedder=LocalBGE(), hybrid=True)
     service = AgentService(data_root=args.data_root, library_root=args.library_root, document_retriever=retriever,
                            model_profile=profile, context_policy=policy, task_policy=task)
-    uvicorn.run(create_app(service, assets, max_workers=args.max_workers), host=args.host, port=args.port)
+    uvicorn.run(create_app(service, assets, max_workers=args.max_workers, coding_task_root=args.coding_task_root, integrated_root=args.integrated_root),
+                host=args.host, port=args.port)
 
 
 if __name__ == '__main__':

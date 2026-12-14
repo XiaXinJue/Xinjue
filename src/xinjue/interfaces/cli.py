@@ -46,11 +46,17 @@ def show_event(entry):
 def main(argv=None, *, session_root=None, runs_root=None, output_root=None):
     """启动终端界面；argv用于测试/嵌入，session_root用于隔离评估数据。"""
     argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ['task']:
+        from .task_cli import main as task
+        return task(argv[1:])
+    if argv[:1] == ['coding']:
+        from .coding_cli import main as coding
+        return coding(argv[1:])
     if argv[:1] == ['connect']:
         from .connected_cli import main as connected
         return connected(argv[1:])
     parser = argparse.ArgumentParser(description="Xinjue：本地会话保存与恢复",
-        epilog="使用 connect --help 查看连接本机工作台并共享任务队列的用法。")
+        epilog="使用 connect --help 查看连接工作台的用法，coding --help 查看编码任务工作区。")
     parser.add_argument('--mode', choices=('chat', 'work'), help='当前对话模式')
     parser.add_argument("--data-root", help="统一数据目录，默认项目 data；每会话独立日志与报告")
     parser.add_argument("--session", help="恢复指定会话ID")

@@ -5,6 +5,7 @@ import { api, sourceText, type Entry, type Job, type Mode, type Read, type Sessi
 import { parseDocumentPath } from "./documentPath";
 import {VoiceInput, uploadImage} from "./media";
 import "./style.css";
+import { CodingTasks } from "./CodingTasks";
 
 type Source = { title: string; range: string; text?: string; error?: string };
 
@@ -206,6 +207,7 @@ function App() {
     {menu && <button className="menuBackdrop" aria-label="收起会话菜单" onClick={() => setMenu(false)}/>}
     <aside className={menu ? "open" : ""}>
       <div className="brand"><Logo/>Xinjue</div>
+      <a href="?coding" className="codingLink">任务中心</a>
       <button className="new" disabled={wait} onClick={() => void act(() => open())}><span>＋</span>新建会话</button>
       <h2>会话记录</h2>
       <nav aria-label="会话记录">{entries.map(row => {
@@ -301,4 +303,4 @@ function App() {
       <button disabled={busy || !file.trim()}>选用文件</button></div></form></Modal>}
   </div>;
 }
-createRoot(document.getElementById("root")!).render(<App/>);
+createRoot(document.getElementById("root")!).render(new URLSearchParams(location.search).has("coding") ? <CodingTasks/> : <App/>);
